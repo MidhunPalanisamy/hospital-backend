@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hospital-backend
+  labels:
+    app: hospital-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: hospital-backend
+  template:
+    metadata:
+      labels:
+        app: hospital-backend
+    spec:
+      containers:
+        - name: hospital-backend
+          image: midhun744/k8sbedeployment:v2   # <-- change if needed
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8081
+          env:
+            - name: JAVA_OPTS
+              value: ""
+          livenessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 20
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /actuator/health
+              port: 8081
+            initialDelaySeconds: 10
+            periodSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: hospital-backend-nodeport
+spec:
+  type: NodePort
+  selector:
+    app: hospital-backend
+  ports:
+    - port: 8081           # Service internal port
+      targetPort: 8081     # Container port
+      nodePort: 30081      # Your NodePort (you can change)
